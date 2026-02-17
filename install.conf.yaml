@@ -22,7 +22,6 @@
     # zsh
     ~/.zshrc:
       force: true
-    # see more steps in shell below to install oh-my-zsh
 
     # VSCode
     ~/Library/Application Support/Code/User/settings.json:

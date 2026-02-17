@@ -63,7 +63,7 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "editor.codeActionsOnSave": {
-    "source.fixAll.eslint": true
+    "source.fixAll.eslint": "explicit"
   },
   "rust-client.enableMultiProjectSetup": null,
   "[vue]": {
@@ -153,5 +153,20 @@
   "remote.SSH.connectTimeout": 300,
   "remote.SSH.maxReconnectionAttempts": 3,
   "eslint.format.enable": false,
-  "shopifyGlobal.mysqlEditor": "external"
+  "shopifyGlobal.mysqlEditor": "external",
+  "[ruby]": {
+    "editor.defaultFormatter": "Shopify.ruby-lsp",
+    "editor.formatOnSave": true,
+    "editor.formatOnType": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "editor.rulers": [
+      120
+    ],
+    "editor.semanticHighlighting.enabled": true
+  },
+  "git.openRepositoryInParentFolders": "always"
 }

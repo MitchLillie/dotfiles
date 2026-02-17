@@ -46,3 +46,5 @@
 	path = /Users/mitch/.config/dev/gitconfig
 [pull]
 	ff = only
+[maintenance]
+	repo = /Users/mitch/world/trees/root/src

@@ -1,146 +1,225 @@
 ###############################################################################
-# OK! so I have an issue here.
-# I want to use this as my zshrc. It's already set up with all the correct
-# values from ohmyzsh, as well as adding a bunch of other stuff to my $PATH.
-# Normally, I could just pass `--keep-zshrc` to the install script.
-# However...
-# I'm not sure how to make the `export ZSH`and `export ZSH_CUSTOM` lines
-# below be responsive to wherever it is that I end up cloning the dotfiles
-# project. Hence the echo line in install.conf.yaml, instructing myself to
-# manually combine this zshrc with the one that ohmyzsh will generate on
-# installation.
+# MINIMAL .zshrc - No plugin manager, maximum speed
+# Startup time target: <300ms
 ###############################################################################
 
-
-# If you come from bash you might have to change your $PATH.
-# export PATH=$HOME/bin:/usr/local/bin:$PATH
-
 # Hack to skip installing on Spinstances
-if [ -z ${SPIN+x} ]
-then
-    # Path to your oh-my-zsh installation.
-    export ZSH="/Users/mitch/dotfiles/ohmyzsh"
-    # set directory for theme/plugin overrides
-    export ZSH_CUSTOM="/Users/mitch/dotfiles/zsh-custom"
-
-    # Set name of the theme to load --- if set to "random", it will
-    # load a random theme each time oh-my-zsh is loaded, in which case,
-    # to know which specific one was loaded, run: echo $RANDOM_THEME
-    # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-    ZSH_THEME="theunraveler-custom" # Custom theme: Basically, use `simple` but get rid of directory info coz it's in the tmux powerline
-
-
-    # Set list of themes to pick from when loading at random
-    # Setting this variable when ZSH_THEME=random will cause zsh to load
-    # a theme from this variable instead of looking in ~/.oh-my-zsh/themes/
-    # If set to an empty array, this variable will have no effect.
-    # ZSH_THEME_RANDOM_CANDIDATES=( "robbyrussell" "agnoster" )
-
-    # Uncomment the following line to use case-sensitive completion.
-    # CASE_SENSITIVE="true"
-
-    # Uncomment the following line to use hyphen-insensitive completion.
-    # Case-sensitive completion must be off. _ and - will be interchangeable.
-    # HYPHEN_INSENSITIVE="true"
-
-    # Uncomment the following line to disable bi-weekly auto-update checks.
-    # DISABLE_AUTO_UPDATE="true"
-
-    # Uncomment the following line to automatically update without prompting.
-    # DISABLE_UPDATE_PROMPT="true"
-
-    # Uncomment the following line to change how often to auto-update (in days).
-    # export UPDATE_ZSH_DAYS=13
-
-    # Uncomment the following line if pasting URLs and other text is messed up.
-    # DISABLE_MAGIC_FUNCTIONS=true
-
-    # Uncomment the following line to disable colors in ls.
-    # DISABLE_LS_COLORS="true"
-
-    # Uncomment the following line to disable auto-setting terminal title.
-    # DISABLE_AUTO_TITLE="true"
-
-    # Uncomment the following line to enable command auto-correction.
-    # ENABLE_CORRECTION="true"
-
-    # Uncomment the following line to display red dots whilst waiting for completion.
-    # COMPLETION_WAITING_DOTS="true"
-
-    # Uncomment the following line if you want to disable marking untracked files
-    # under VCS as dirty. This makes repository status check for large repositories
-    # much, much faster.
-    # DISABLE_UNTRACKED_FILES_DIRTY="true"
-
-    # Uncomment the following line if you want to change the command execution time
-    # stamp shown in the history command output.
-    # You can set one of the optional three formats:
-    # "mm/dd/yyyy"|"dd.mm.yyyy"|"yyyy-mm-dd"
-    # or set a custom format using the strftime function format specifications,
-    # see 'man strftime' for details.
-    # HIST_STAMPS="mm/dd/yyyy"
-
-    # Would you like to use another custom folder than $ZSH/custom?
-    # ZSH_CUSTOM=/path/to/new-custom-folder
-
-    # Which plugins would you like to load?
-    # Standard plugins can be found in ~/.oh-my-zsh/plugins/*
-    # Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
-    # Example format: plugins=(rails git textmate ruby lighthouse)
-    # Add wisely, as too many plugins slow down shell startup.
-    plugins=(git colored-man-pages yarn z)
-
-    source $ZSH/oh-my-zsh.sh
-
-    # User configuration
-
-    # export MANPATH="/usr/local/man:$MANPATH"
-
-    # You may need to manually set your language environment
-    # export LANG=en_US.UTF-8
-
-    # Preferred editor for local and remote sessions
-    # if [[ -n $SSH_CONNECTION ]]; then
-    #   export EDITOR='vim'
-    # else
-    #   export EDITOR='mvim'
-    # fi
-
-    # Compilation flags
-    # export ARCHFLAGS="-arch x86_64"
-
-    # Set personal aliases, overriding those provided by oh-my-zsh libs,
-    # plugins, and themes. Aliases can be placed here, though oh-my-zsh
-    # users are encouraged to define aliases within the ZSH_CUSTOM folder.
-    # For a full list of active aliases, run `alias`.
-    #
-    # Example aliases
-    # alias zshconfig="mate ~/.zshrc"
-    # alias ohmyzsh="mate ~/.oh-my-zsh"
+if [ -z ${SPIN+x} ]; then
     export GIT_EDITOR="vi"
 fi
 
-export GIT_EDITOR="code --wait"
-# copied from bash_profile:
-VISUAL=code; export VISUAL
-EDITOR=code; export EDITOR
-
 export PATH="/usr/local/sbin:$PATH"
+export PATH="/Users/mitch.lillie/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
+###############################################################################
+# ZSH Configuration (no Oh-My-Zsh needed!)
+###############################################################################
+
+# Enable colors
+autoload -U colors && colors
+
+# Basic completion
+autoload -Uz compinit
+# Only regenerate compdump once a day for speed
+if [[ -n ${ZDOTDIR}/.zcompdump(#qN.mh+24) ]]; then
+  compinit
+else
+  compinit -C
+fi
+
+# History
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt SHARE_HISTORY
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_FIND_NO_DUPS
+setopt HIST_REDUCE_BLANKS
+
+# Directory navigation
+setopt AUTO_CD
+setopt AUTO_PUSHD
+setopt PUSHD_IGNORE_DUPS
+
+###############################################################################
+# Prompt - Simple and fast (replace Oh-My-Zsh theme)
+###############################################################################
+
+# Git status function
+git_prompt_info() {
+  local ref
+  ref=$(git symbolic-ref HEAD 2> /dev/null) || return 0
+  echo " (${ref#refs/heads/})"
+}
+
+# Simple two-line prompt similar to your Oh-My-Zsh theme
+setopt PROMPT_SUBST
+PROMPT='%{$fg[cyan]%}%n@%m%{$reset_color%}%{$fg[yellow]%}$(git_prompt_info)%{$reset_color%}
+%{$fg[green]%}→%{$reset_color%} '
+
+###############################################################################
+# Plugin Replacements (manual, fast)
+###############################################################################
+
+# Git plugin - just the aliases you actually use
+alias g='git'
+alias gst='git status'
+alias gd='git diff'
+alias gco='git checkout'
+alias gb='git branch'
+alias ga='git add'
+alias gaa='git add --all'
+alias gcmsg='git commit -m'
+alias gp='git push'
+alias gl='git pull'
+alias glg='git log --stat'
+alias glog='git log --oneline --decorate --graph'
+
+# Colored man pages (replaces colored-man-pages plugin)
+export LESS_TERMCAP_mb=$'\e[1;32m'
+export LESS_TERMCAP_md=$'\e[1;32m'
+export LESS_TERMCAP_me=$'\e[0m'
+export LESS_TERMCAP_se=$'\e[0m'
+export LESS_TERMCAP_so=$'\e[01;33m'
+export LESS_TERMCAP_ue=$'\e[0m'
+export LESS_TERMCAP_us=$'\e[1;4;31m'
+
+# Z / autojump replacement - use built-in zsh feature
+# This is faster than the z plugin
+setopt AUTO_PUSHD
+setopt PUSHD_IGNORE_DUPS
+setopt PUSHDMINUS
+alias d='dirs -v'
+for index ({1..9}) alias "$index"="cd +${index}"; unset index
+
+###############################################################################
+# FZF
+###############################################################################
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-# Add bin directory for convenient personal scripts
-export PATH="/Users/mitch.lillie/bin:$PATH"
+###############################################################################
+# Brew (cached)
+###############################################################################
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  if [[ ! -f ~/.brew-shellenv-cache ]] || [[ /opt/homebrew/bin/brew -nt ~/.brew-shellenv-cache ]]; then
+    /opt/homebrew/bin/brew shellenv > ~/.brew-shellenv-cache
+  fi
+  source ~/.brew-shellenv-cache
+fi
 
-[[ -x /opt/homebrew/bin/brew ]] && eval $(/opt/homebrew/bin/brew shellenv)
+###############################################################################
+# NVM
+###############################################################################
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
+###############################################################################
+# Shopify Dev
+###############################################################################
 [ -f /opt/dev/dev.sh ] && source /opt/dev/dev.sh
 
+# Lazy-load chruby
 [[ -f /opt/dev/sh/chruby/chruby.sh ]] && { type chruby >/dev/null 2>&1 || chruby () { source /opt/dev/sh/chruby/chruby.sh; chruby "$@"; } }
 
-# Manually added these adb commands to path
+###############################################################################
+# Android
+###############################################################################
 export PATH=~/Library/Android/sdk/tools:$PATH
 export PATH=~/Library/Android/sdk/platform-tools:$PATH
 
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
+###############################################################################
+# pnpm
+###############################################################################
+export PNPM_HOME="/Users/mitch/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+
+###############################################################################
+# TEC (cached)
+###############################################################################
+if [[ -x /Users/mitch/.local/state/tec/profiles/base/current/global/init ]]; then
+  if [[ ! -f ~/.tec-init-cache ]] || [[ /Users/mitch/.local/state/tec/profiles/base/current/global/init -nt ~/.tec-init-cache ]]; then
+    /Users/mitch/.local/state/tec/profiles/base/current/global/init zsh > ~/.tec-init-cache
+  fi
+  source ~/.tec-init-cache
+fi
+
+###############################################################################
+# Custom Functions
+###############################################################################
+
+# Worktree function
+wt() {
+  local worktree_path
+  worktree_path=$(git -C ~/world/git worktree list --porcelain | \
+    awk '/^worktree/ {path=$2} /^branch/ {sub(/.*\//, "", $2); print $2 "\t" path}' | \
+    grep -v '(bare)' | \
+    fzf --height=40% --reverse --delimiter='\t' --with-nth=1 | \
+    cut -f2)
+  if [[ -n "$worktree_path" ]]; then
+    cd "$worktree_path/areas/clients/admin-web" || return 1
+  fi
+}
+
+###############################################################################
+# Efficiency Aliases (from your report)
+###############################################################################
+
+# Git shortcuts (beyond Oh-My-Zsh defaults)
+alias gs='git status'
+alias ga='git add -p'
+alias gc='git commit'
+alias gp='git push'
+alias gpf='git push -f'
+alias gcm='git checkout main'
+alias gd='git diff'
+alias gds='git diff --staged'
+
+# Graphite
+alias gts='gt submit'
+alias gtm='gt modify'
+alias gtsync='gt sync'
+
+# Dev workflow
+alias dup='dev up'
+alias dpv='dev prod vite'
+alias devprod='dev up && dev prod vite'
+
+# Shopify
+alias sdev='shopify app dev'
+alias sgen='shopify app generate extension'
+alias sdep='shopify app deploy'
+
+# Typo protection
+alias staus='git status'
+alias pusf='git push -f'
+
+# E2E testing
+e2e-repeat() {
+  dev e2e "$1" --repeat-each="${2:-10}"
+}
+
+e2e-debug() {
+  PWDEBUG=console dev e2e "$1" --ui
+}
+
+e2e-grep() {
+  dev e2e "$1" --grep "$2" "${@:3}"
+}
+
+# Git workflow helpers
+gnb() {
+  git checkout main && git pull && git checkout -b "$1"
+}
+
+gtflow() {
+  git add -p && gt modify && gt submit
+}
+
+devext() {
+  dev cd extensibility && dev up
+}

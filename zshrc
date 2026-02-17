@@ -62,20 +62,6 @@ PROMPT='%{$fg[cyan]%}%n@%m%{$reset_color%}%{$fg[yellow]%}$(git_prompt_info)%{$re
 # Plugin Replacements (manual, fast)
 ###############################################################################
 
-# Git plugin - just the aliases you actually use
-alias g='git'
-alias gst='git status'
-alias gd='git diff'
-alias gco='git checkout'
-alias gb='git branch'
-alias ga='git add'
-alias gaa='git add --all'
-alias gcmsg='git commit -m'
-alias gp='git push'
-alias gl='git pull'
-alias glg='git log --stat'
-alias glog='git log --oneline --decorate --graph'
-
 # Colored man pages (replaces colored-man-pages plugin)
 export LESS_TERMCAP_mb=$'\e[1;32m'
 export LESS_TERMCAP_md=$'\e[1;32m'
@@ -166,18 +152,24 @@ wt() {
 }
 
 ###############################################################################
-# Efficiency Aliases (from your report)
+# Git Aliases
 ###############################################################################
-
-# Git shortcuts (beyond Oh-My-Zsh defaults)
+alias g='git'
 alias gs='git status'
-alias ga='git add -p'
+alias ga='git add -p'           # Interactive add
+alias gaa='git add --all'       # Add all
 alias gc='git commit'
-alias gp='git push'
-alias gpf='git push -f'
-alias gcm='git checkout main'
+alias gcmsg='git commit -m'
 alias gd='git diff'
 alias gds='git diff --staged'
+alias gco='git checkout'
+alias gcm='git checkout main'
+alias gb='git branch'
+alias gp='git push'
+alias gpf='git push -f'
+alias gl='git pull'
+alias glg='git log --stat'
+alias glog='git log --oneline --decorate --graph'
 
 # Graphite
 alias gts='gt submit'
